@@ -1,0 +1,17 @@
+// Calcula el promedio de un alumno y decide si aprueba
+INICIO
+    nota1 = 15;
+    nota2 = 14;
+    parcial = 16;
+    final = 17;
+    promedio = (nota1 + nota2 + parcial + final) / 4;
+
+    imprimir("Promedio:");
+    imprimir(promedio);
+
+    SI (promedio >= 11) {
+        imprimir("APROBADO");
+    } SINO {
+        imprimir("DESAPROBADO");
+    }
+FIN

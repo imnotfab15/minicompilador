@@ -1,0 +1,11 @@
+// Este programa tiene errores a proposito
+INICIO
+    nota = 15;
+    texto = "hola" + nota;
+    ceros = 0;
+    imprimir(nota / ceros);
+    SI (nota > "11") {
+        extra = 2;
+    }
+    imprimir(extra);
+FIN
