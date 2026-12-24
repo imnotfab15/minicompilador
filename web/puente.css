@@ -1,0 +1,39 @@
+/* Aviso mientras Python carga en el navegador (ver puente.js).
+   Usa las variables y las clases de la pagina de Interfaz.py. */
+.carga{
+  position:fixed;inset:0;z-index:50;display:grid;place-items:center;
+  padding:20px;background:rgba(247,239,223,.82);overflow-y:auto;
+}
+.carga[hidden]{display:none}
+.carga .win{width:min(560px,100%)}
+.carga .win > .body{padding:26px 28px 28px}
+.carga h2{font-family:var(--pixel);font-size:clamp(24px,6vw,36px);line-height:1.05;letter-spacing:.01em;font-weight:700}
+.carga h2 .cursor{display:inline-block;width:.45em;height:.9em;background:var(--ink);margin-left:8px;vertical-align:-.08em;animation:blink 1s steps(1) infinite}
+.carga .lead{margin-top:12px}
+
+.carga .pasos{list-style:none;display:grid;gap:10px;margin-top:20px}
+.carga .pasos li{
+  display:flex;gap:14px;align-items:center;padding:11px 14px;
+  border:var(--b2);border-radius:12px;background:var(--card);box-shadow:2px 2px 0 var(--ink);
+}
+.carga .pasos .bx{
+  width:26px;height:26px;flex:0 0 26px;border:var(--b2);border-radius:8px;
+  display:grid;place-items:center;font-weight:700;background:var(--cream2);
+}
+.carga .pasos li.ok .bx{background:var(--green)}
+.carga .pasos li.bad .bx{background:var(--red);color:#fff}
+.carga .pasos li.run .bx{background:var(--yellow);animation:pulso .7s infinite alternate}
+.carga .pasos li.off{opacity:.55}
+.carga .pasos b{display:block;font-size:14px}
+.carga .pasos small{display:block;font-family:var(--mono);font-size:11.5px;color:var(--ink2)}
+
+.carga .fallo{margin-top:18px}
+.carga .fallo[hidden]{display:none}
+.carga .fallo p{font-family:var(--mono);font-size:11.5px;color:var(--ink2);overflow-wrap:anywhere;margin-bottom:14px}
+.carga .fallo p:empty{display:none}
+
+.carga .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+@media (prefers-reduced-motion:reduce){
+  .carga h2 .cursor,.carga .pasos li.run .bx{animation:none}
+}

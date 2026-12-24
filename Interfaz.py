@@ -470,6 +470,26 @@ def casos_de_prueba():
     return leer_casos()[0]
 
 
+def respuesta_api(ruta, cuerpo=''):
+    """Lo que responde cada direccion /api/, ya convertido a JSON. La usan
+    el servidor local de este archivo y la version web (web/trabajador.js),
+    asi las dos responden lo mismo. Devuelve None si la direccion no existe."""
+    if ruta.startswith('/api/compilar'):
+        peticion = json.loads(cuerpo or '{}')
+        datos = compilar(peticion.get('fuente', ''))
+    elif ruta.startswith('/api/casos'):
+        datos = casos_de_prueba()
+    elif ruta.startswith('/api/descripciones'):
+        datos = leer_casos()[1]
+    elif ruta.startswith('/api/todos'):
+        datos = resumen_de_casos()
+    elif ruta.startswith('/api/catalogo'):
+        datos = catalogo_de_codigos()
+    else:
+        return None
+    return json.dumps(datos, ensure_ascii=False, default=str)
+
+
 # ---------------------------------------------------------------------------
 # PAGINA
 # ---------------------------------------------------------------------------
@@ -1270,7 +1290,7 @@ V.resumen = () => {
   const paso = (ok, txt) => L.push((ok?'<span class="ok">✔</span> ':'<span class="bad">✘</span> ')+txt);
   paso(D.etapa>=1, 'léxico ........ '+D.tokens.length+' tokens');
   if(D.etapa>=1) paso(D.etapa>=2, 'sintáctico .... '+(D.etapa>=2 ? D.nodos+' nodos' : 'error de sintaxis'));
-  if(D.etapa>=2) paso(!D.errores.length, 'semántico ..... '+(D.errores.length ? D.errores.length+' errores' : D.tabla.length+' símbolos, '+D.advertencias.length+' avisos'));
+  if(D.etapa>=2) paso(!D.errores.length, 'semántico ..... '+(D.errores.length ? D.errores.length+' error'+(D.errores.length>1?'es':'') : D.tabla.length+' símbolo'+(D.tabla.length!==1?'s':'')+', '+D.advertencias.length+' aviso'+(D.advertencias.length!==1?'s':'')));
   if(D.etapa>=4) paso(true, 'intermedia .... '+D.cuadruplas.length+' cuádruplas');
   if(D.etapa>=5) paso(true, 'optimización .. '+D.cuadruplas.length+' → '+D.optimizadas.length);
   if(D.etapa>=5) paso(true, 'comparación ... '+D.comp.porcentaje.toFixed(2)+' % menos');
@@ -1923,7 +1943,7 @@ async function compilar(){
     e.textContent = 'sin conexión con el servidor'; e.className = 'err';
     return;
   }
-  if(D.errores.length){ e.textContent = D.errores.length+' errores semánticos'; e.className = 'err'; }
+  if(D.errores.length){ e.textContent = D.errores.length+(D.errores.length>1?' errores semánticos':' error semántico'); e.className = 'err'; }
   else if(D.fallo){ e.textContent = D.etapa<1 ? 'error léxico' : D.etapa<2 ? 'error de sintaxis' : 'no compila'; e.className = 'err'; }
   else { e.textContent = 'compilado · '+D.ms.toFixed(1)+' ms'; e.className = 'ok'; }
   ir(seccion);
@@ -1993,30 +2013,27 @@ class Manejador(BaseHTTPRequestHandler):
         self.wfile.write(datos)
 
     def do_GET(self):
-        if self.path.startswith('/api/casos'):
-            self._responder(json.dumps(casos_de_prueba(), ensure_ascii=False))
-        elif self.path.startswith('/api/descripciones'):
-            self._responder(json.dumps(leer_casos()[1], ensure_ascii=False))
-        elif self.path.startswith('/api/todos'):
-            self._responder(json.dumps(resumen_de_casos(), ensure_ascii=False,
-                                       default=str))
-        elif self.path.startswith('/api/catalogo'):
-            self._responder(json.dumps(catalogo_de_codigos(),
-                                       ensure_ascii=False))
-        elif self.path.startswith('/favicon'):
+        if self.path.startswith('/favicon'):
             self.send_response(204)
             self.end_headers()
-        else:
+            return
+        # Compilar solo se pide con POST; por GET, como cualquier otra
+        # direccion, devuelve la pagina.
+        respuesta = None
+        if not self.path.startswith('/api/compilar'):
+            respuesta = respuesta_api(self.path)
+        if respuesta is None:
             self._responder(PAGINA, 'text/html; charset=utf-8')
+        else:
+            self._responder(respuesta)
 
     def do_POST(self):
         if not self.path.startswith('/api/compilar'):
             self._responder('{}', codigo=404)
             return
         largo = int(self.headers.get('Content-Length', 0))
-        peticion = json.loads(self.rfile.read(largo).decode('utf-8') or '{}')
-        resultado = compilar(peticion.get('fuente', ''))
-        self._responder(json.dumps(resultado, ensure_ascii=False, default=str))
+        self._responder(respuesta_api(self.path,
+                                      self.rfile.read(largo).decode('utf-8')))
 
 
 def puerto_libre(desde=7800):

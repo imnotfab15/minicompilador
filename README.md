@@ -4,6 +4,8 @@
 
 **Un compilador para un lenguaje propio, en español, que muestra todo lo que pasa por dentro:** desde que lee la primera palabra hasta que el programa se ejecuta como bytecode de Python.
 
+🌐 **Versión web:** [imnotfab15.github.io/minicompilador](https://imnotfab15.github.io/minicompilador/). Corre en el navegador, sin instalar nada.
+
 ![Panel general de la interfaz, con una tarjeta por cada etapa del compilador](imagenes/resumen.webp)
 
 ```text
@@ -17,7 +19,7 @@ INICIO
 FIN
 ```
 
-| 9 optimizaciones | 12 errores y 5 advertencias | 3 formas de ejecutar | 19 pruebas |
+| 9 optimizaciones | 12 errores y 5 advertencias | 3 formas de ejecutar | 26 pruebas |
 |---|---|---|---|
 | hasta 87.5 % menos instrucciones en los casos incluidos | con código y número de línea | que deben dar el mismo resultado | una compara 3000 programas al azar |
 
@@ -108,7 +110,9 @@ Los 10 programas de prueba, compilados de una vez. En conjunto, pasan de 143 a 9
 
 ## 💻 Ejecutarlo
 
-Necesitas Python 3.13.
+En la [versión web](https://imnotfab15.github.io/minicompilador/) no hace falta instalar nada. La primera vez el navegador descarga Python (unos 5 MB) y después compila ahí mismo: el programa no se envía a ningún servidor.
+
+Para usarlo en tu computadora necesitas Python 3.13.
 
 ```bash
 git clone https://github.com/imnotfab15/minicompilador.git
@@ -123,6 +127,7 @@ La interfaz se abre sola en el navegador. En [`ejemplos/`](ejemplos) hay dos pro
 |---|---|
 | Ver los 10 casos en la terminal | `python -X utf8 Compilador_Final.py` |
 | Correr las pruebas | `python -m unittest discover pruebas` |
+| Armar la versión web en `_sitio/` | `python web/construir.py` |
 
 ## 📝 El lenguaje
 
@@ -141,12 +146,13 @@ La interfaz se abre sola en el navegador. En [`ejemplos/`](ejemplos) hay dos pro
 | Archivo | Contenido |
 |---|---|
 | [Compilador_Final.py](Compilador_Final.py) | Todas las etapas del compilador |
-| [Interfaz.py](Interfaz.py) | La interfaz web, que funciona en tu computadora |
+| [Interfaz.py](Interfaz.py) | La interfaz y el servidor que la sirve en tu computadora |
+| [web/](web) | La versión web: corre Interfaz.py en el navegador con Pyodide |
 | [pruebas/](pruebas) | Las pruebas automáticas |
 | [Informe técnico](docs/informe-tecnico.pdf) | 90 páginas con el diseño, el código y la evidencia |
 | [Diapositivas](docs/diapositivas.pdf) | El proyecto en 23 diapositivas |
 
-El informe y las diapositivas corresponden a la versión entregada en el curso. Después se corrigieron errores, y se agregaron la apertura de archivos, el guardado automático y las pruebas. Por eso los números de línea ya no coinciden.
+El informe y las diapositivas corresponden a la versión entregada en el curso. Después se corrigieron errores, y se agregaron la apertura de archivos, el guardado automático, las pruebas y la versión web. Por eso los números de línea ya no coinciden.
 
 ## 💛 Créditos
 
@@ -154,4 +160,4 @@ Proyecto integrador del curso Compiladores, Facultad de Ingeniería de Sistemas,
 
 **Fabiana Pineda Kú** · [@imnotfab15](https://github.com/imnotfab15)
 
-El análisis léxico y sintáctico usa [PLY](https://github.com/dabeaz/ply).
+El análisis léxico y sintáctico usa [PLY](https://github.com/dabeaz/ply), y la versión web corre con [Pyodide](https://pyodide.org).
